@@ -154,13 +154,6 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 		dropped: games.filter((g) => g.status === 'dropped').length,
 	};
 
-	const avgScore =
-		games.length > 0
-			? (games.reduce((acc, g) => acc + g.rating, 0) / games.length).toFixed(1)
-			: '—';
-
-	const totalHours = games.reduce((acc, g) => acc + g.hours, 0);
-
 	const filterOptions: { key: StatusFilter; label: string }[] = [
 		{ key: 'all', label: 'All' },
 		{ key: 'playing', label: 'Playing' },
@@ -176,43 +169,7 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 		: 'rating';
 
 	return (
-		<div className='flex flex-col gap-10'>
-			{/* Vault telemetry strip */}
-			<div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
-				<div className='rounded-2xl border border-border bg-surface/70 p-4'>
-					<div className='text-[11px] font-medium tracking-[0.14em] text-subtle uppercase'>
-						Logged
-					</div>
-					<div className='mt-1 font-display text-2xl font-bold text-foreground sm:text-3xl'>
-						{games.length}
-					</div>
-				</div>
-				<div className='rounded-2xl border border-border bg-surface/70 p-4'>
-					<div className='text-[11px] font-medium tracking-[0.14em] text-subtle uppercase'>
-						Finished
-					</div>
-					<div className='mt-1 font-display text-2xl font-bold text-foreground sm:text-3xl'>
-						{counts.finished}
-					</div>
-				</div>
-				<div className='rounded-2xl border border-border bg-surface/70 p-4'>
-					<div className='text-[11px] font-medium tracking-[0.14em] text-subtle uppercase'>
-						Avg Score
-					</div>
-					<div className='mt-1 font-display text-2xl font-bold text-accent sm:text-3xl'>
-						{avgScore}
-					</div>
-				</div>
-				<div className='rounded-2xl border border-border bg-surface/70 p-4'>
-					<div className='text-[11px] font-medium tracking-[0.14em] text-subtle uppercase'>
-						Logged Time
-					</div>
-					<div className='mt-1 font-display text-2xl font-bold text-foreground sm:text-3xl'>
-						{totalHours}h
-					</div>
-				</div>
-			</div>
-
+		<div className='flex flex-col gap-8'>
 			{/* Controls bar */}
 			<div className='flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface/60 p-4 lg:flex-row lg:items-center'>
 				<div className='flex flex-wrap items-center gap-2'>
