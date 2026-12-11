@@ -599,9 +599,6 @@ export default function AdminDashboardClient({
 						<h1 className='font-display text-lg font-bold tracking-tight text-foreground sm:text-xl'>
 							Vault Studio
 						</h1>
-						<span className='rounded-full border border-border bg-surface px-2 py-0.5 font-mono text-[11px] text-subtle'>
-							<LocaleNumber value={initialGames.length} />
-						</span>
 					</div>
 				</div>
 
