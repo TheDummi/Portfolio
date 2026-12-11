@@ -562,10 +562,6 @@ export default function AdminDashboardClient({
 				<div className='flex flex-col gap-10'>
 					{/* Spotlight quick-log search */}
 					<section aria-label='Search and log a new game'>
-						<h2 className='mb-3 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl'>
-							Log a game
-						</h2>
-
 						<search className='flex gap-2'>
 							<label className='relative flex-1'>
 								<span className='sr-only'>
