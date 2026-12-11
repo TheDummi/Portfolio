@@ -6,8 +6,8 @@ import {
 	ArrowRightIcon,
 	MusicIcon,
 } from '@/components/Icons';
+import LocaleNumber from '@/components/LocaleNumber';
 import {
-	formatScore,
 	GAME_SCORE_CATEGORIES,
 	GAME_STATUS_META,
 } from '@/data/games';
@@ -164,13 +164,14 @@ async function GameReviewContent({
 								<div className='flex items-center justify-between py-2.5'>
 									<dt className='text-subtle uppercase'>Overall</dt>
 									<dd className='font-mono font-semibold text-foreground tabular-nums'>
-										{game.rating.toFixed(1)} / 10
+										<LocaleNumber value={game.rating} decimals={1} /> / 10
 									</dd>
 								</div>
 								<div className='flex items-center justify-between py-2.5'>
 									<dt className='text-subtle uppercase'>Vault Rank</dt>
 									<dd className='font-mono font-semibold text-accent tabular-nums'>
-										#{leaderboardRank} of {ranked.length}
+										#<LocaleNumber value={leaderboardRank} /> of{' '}
+										<LocaleNumber value={ranked.length} />
 									</dd>
 								</div>
 								<div className='flex items-center justify-between py-2.5'>
@@ -183,7 +184,9 @@ async function GameReviewContent({
 								</div>
 								<div className='flex items-center justify-between py-2.5 last:pb-0'>
 									<dt className='text-subtle uppercase'>Time</dt>
-									<dd className='text-foreground'>{game.hours} hours</dd>
+									<dd className='text-foreground'>
+										<LocaleNumber value={game.hours} /> hours
+									</dd>
 								</div>
 							</dl>
 						</div>
@@ -247,7 +250,7 @@ async function GameReviewContent({
 								<div className='flex items-baseline gap-2'>
 									<span className='text-xs text-subtle'>Overall</span>
 									<span className='font-mono text-2xl font-bold text-foreground tabular-nums'>
-										{game.rating.toFixed(1)}
+										<LocaleNumber value={game.rating} decimals={1} />
 									</span>
 									<span className='font-mono text-xs text-subtle'>/ 10</span>
 								</div>
@@ -267,7 +270,11 @@ async function GameReviewContent({
 													{cat.label}
 												</dt>
 												<dd className='font-mono font-semibold text-foreground tabular-nums'>
-													{formatScore(value)}
+													{value !== null ? (
+														<LocaleNumber value={value} decimals={1} />
+													) : (
+														'—'
+													)}
 												</dd>
 											</div>
 											<div

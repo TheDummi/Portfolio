@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import GameCoverArt from './GameCoverArt';
 import { ArrowUpRightIcon } from './Icons';
+import LocaleNumber from './LocaleNumber';
 
 export default function TiltGameCard({ game }: { game: GameEntry }) {
 	const caseRef = useRef<HTMLDivElement>(null);
@@ -79,7 +80,7 @@ export default function TiltGameCard({ game }: { game: GameEntry }) {
 						{status.label}
 					</span>
 					<span className='text-xs text-subtle'>
-						{game.playedLabel} · {game.hours}h
+						{game.playedLabel} · <LocaleNumber value={game.hours} />h
 					</span>
 				</div>
 

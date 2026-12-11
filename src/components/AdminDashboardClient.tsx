@@ -41,6 +41,7 @@ import {
 	GamepadIcon,
 	SearchIcon,
 } from './Icons';
+import LocaleNumber from './LocaleNumber';
 
 const STATUS_OPTIONS: { value: GameStatus; label: string }[] = [
 	{ value: 'playing', label: 'Playing' },
@@ -501,7 +502,7 @@ export default function AdminDashboardClient({
 							Vault Studio
 						</h1>
 						<span className='rounded-full border border-border bg-surface px-2 py-0.5 font-mono text-[11px] text-subtle'>
-							{initialGames.length}
+							<LocaleNumber value={initialGames.length} />
 						</span>
 					</div>
 				</div>
@@ -682,7 +683,7 @@ export default function AdminDashboardClient({
 					<section aria-label='Saved games in vault'>
 						<div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
 							<h2 className='text-xs font-semibold tracking-[0.14em] text-subtle uppercase'>
-								Your Vault ({initialGames.length})
+								Your Vault (<LocaleNumber value={initialGames.length} />)
 							</h2>
 
 							{initialGames.length > 4 ? (
@@ -745,7 +746,7 @@ export default function AdminDashboardClient({
 													<span className='truncate'>{game.platform}</span>
 												</span>
 												<span className='shrink-0 font-mono'>
-													{game.hours}h
+													<LocaleNumber value={game.hours} />h
 												</span>
 											</div>
 										</button>
@@ -851,7 +852,7 @@ export default function AdminDashboardClient({
 									Overall
 								</span>
 								<span className='font-mono text-2xl font-bold text-foreground tabular-nums'>
-									{liveOverall.toFixed(1)}
+									<LocaleNumber value={liveOverall} decimals={1} />
 								</span>
 								<span className='font-mono text-xs text-subtle'>/10</span>
 							</div>
@@ -1162,7 +1163,7 @@ export default function AdminDashboardClient({
 									<span className='font-mono text-xs text-subtle'>
 										{gradedCount}/{GAME_SCORE_CATEGORIES.length} graded · avg{' '}
 										<strong className='text-foreground'>
-											{liveOverall.toFixed(1)}
+											<LocaleNumber value={liveOverall} decimals={1} />
 										</strong>
 									</span>
 								</div>

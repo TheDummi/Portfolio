@@ -3,6 +3,7 @@
 import type { CoverMotif, GameEntry } from '@/data/games';
 import { isOptimizedImageSrc } from '@/lib/image-hosts';
 import Image from 'next/image';
+import LocaleNumber from './LocaleNumber';
 
 function MotifArtwork({
 	motif,
@@ -363,7 +364,7 @@ export default function GameCoverArt({
 								color: '#f4f2ec',
 							}}
 						>
-							{game.rating.toFixed(1)}
+							<LocaleNumber value={game.rating} decimals={1} />
 						</span>
 					</div>
 

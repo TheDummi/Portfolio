@@ -3,7 +3,6 @@
 'use client';
 
 import {
-	formatScore,
 	GAME_SCORE_CATEGORIES,
 	GAME_STATUS_META,
 	type GameEntry,
@@ -20,6 +19,7 @@ import {
 	SearchIcon,
 	TrophyIcon,
 } from './Icons';
+import LocaleNumber from './LocaleNumber';
 import TiltGameCard from './TiltGameCard';
 
 type ViewMode = 'shelf' | 'leaderboard' | 'index';
@@ -453,7 +453,9 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 														<div className='mt-0.5 flex items-center gap-1.5 text-[11px] text-subtle'>
 															<span className='truncate'>{game.studio}</span>
 															<span aria-hidden='true'>·</span>
-															<span className='shrink-0'>{game.hours}h</span>
+															<span className='shrink-0'>
+																<LocaleNumber value={game.hours} />h
+															</span>
 															<span
 																className={`ml-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0 text-[9px] font-medium uppercase ${status.badgeClass}`}
 															>
@@ -493,7 +495,11 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 																				: 'font-medium text-muted group-hover:text-foreground'
 																}`}
 															>
-																{formatScore(val)}
+																{val !== null ? (
+																	<LocaleNumber value={val} decimals={1} />
+																) : (
+																	'—'
+																)}
 															</span>
 															<span
 																aria-hidden='true'
@@ -531,7 +537,9 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 															: 'border-border-strong bg-background/85 text-foreground'
 													}`}
 												>
-													<span>{game.rating.toFixed(1)}</span>
+													<span>
+														<LocaleNumber value={game.rating} decimals={1} />
+													</span>
 													<span className='text-[10px] font-normal text-subtle'>
 														/10
 													</span>
@@ -590,7 +598,7 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 										style={{ backgroundColor: game.accent }}
 									/>
 									<span className='font-semibold text-foreground'>
-										{game.rating.toFixed(1)}
+										<LocaleNumber value={game.rating} decimals={1} />
 									</span>
 								</div>
 
@@ -599,7 +607,8 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 										{game.title}
 									</div>
 									<div className='text-xs text-subtle'>
-										{game.studio} · {game.playedLabel} · {game.hours}h
+										{game.studio} · {game.playedLabel} ·{' '}
+										<LocaleNumber value={game.hours} />h
 									</div>
 								</div>
 
