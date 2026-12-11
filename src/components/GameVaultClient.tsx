@@ -8,7 +8,6 @@ import {
 	GAME_STATUS_META,
 	type GameEntry,
 	type GameScoreCategory,
-	type GameStatus,
 } from '@/data/games';
 import { isOptimizedImageSrc } from '@/lib/image-hosts';
 import Image from 'next/image';
@@ -23,7 +22,6 @@ import {
 } from './Icons';
 import TiltGameCard from './TiltGameCard';
 
-type StatusFilter = 'all' | GameStatus;
 type ViewMode = 'shelf' | 'leaderboard' | 'index';
 type SortKey = 'recent' | 'rating' | 'hours' | 'title' | GameScoreCategory;
 
@@ -62,7 +60,6 @@ function getRankStyle(rank: number): {
 }
 
 export default function GameVaultClient({ games }: { games: GameEntry[] }) {
-	const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 	const [sortBy, setSortBy] = useState<SortKey>('recent');
 	const [query, setQuery] = useState('');
 	const [viewMode, setViewMode] = useState<ViewMode>('shelf');
@@ -114,7 +111,6 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 
 	const filtered = games
 		.filter((game) => {
-			if (statusFilter !== 'all' && game.status !== statusFilter) return false;
 			if (!normalizedQuery) return true;
 			const haystack = [
 				game.title,
@@ -146,22 +142,6 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 			return b.playedDate.localeCompare(a.playedDate);
 		});
 
-	const counts = {
-		all: games.length,
-		playing: games.filter((g) => g.status === 'playing').length,
-		finished: games.filter((g) => g.status === 'finished').length,
-		replaying: games.filter((g) => g.status === 'replaying').length,
-		dropped: games.filter((g) => g.status === 'dropped').length,
-	};
-
-	const filterOptions: { key: StatusFilter; label: string }[] = [
-		{ key: 'all', label: 'All' },
-		{ key: 'playing', label: 'Playing' },
-		{ key: 'finished', label: 'Finished' },
-		{ key: 'replaying', label: 'Replaying' },
-		{ key: 'dropped', label: 'Dropped' },
-	];
-
 	const activeLeaderboardSort: 'rating' | GameScoreCategory = isCategorySort(
 		sortBy,
 	)
@@ -171,44 +151,20 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 	return (
 		<div className='flex flex-col gap-8'>
 			{/* Controls bar */}
-			<div className='flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface/60 p-4 lg:flex-row lg:items-center'>
-				<div className='flex flex-wrap items-center gap-2'>
-					{filterOptions.map((opt) => {
-						const active = statusFilter === opt.key;
-						const count = counts[opt.key];
-						if (opt.key === 'dropped' && count === 0) return null;
-						return (
-							<button
-								key={opt.key}
-								type='button'
-								onClick={() => setStatusFilter(opt.key)}
-								className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-									active
-										? 'border-accent bg-accent font-semibold text-on-accent'
-										: 'border-border bg-background/80 text-muted hover:border-border-strong hover:text-foreground'
-								}`}
-							>
-								<span>{opt.label}</span>
-								<span className={active ? 'opacity-75' : 'text-subtle'}>
-									{count}
-								</span>
-							</button>
-						);
-					})}
-				</div>
+			<div className='flex flex-col justify-between gap-3 rounded-2xl border border-border bg-surface/60 p-3.5 sm:flex-row sm:items-center'>
+				<label className='relative w-full sm:max-w-xs'>
+					<span className='sr-only'>Search games</span>
+					<SearchIcon className='pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-subtle' />
+					<input
+						type='search'
+						value={query}
+						onChange={(e) => setQuery(e.target.value)}
+						placeholder='Filter title or vibe...'
+						className='w-full rounded-full border border-border bg-background/90 py-1.5 pr-3 pl-9 text-xs text-foreground placeholder:text-subtle focus:border-accent focus:outline-none focus-visible:outline-none'
+					/>
+				</label>
 
-				<div className='flex flex-wrap items-center gap-3'>
-					<label className='relative flex-1 sm:w-52 sm:flex-none'>
-						<span className='sr-only'>Search games</span>
-						<SearchIcon className='pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-subtle' />
-						<input
-							type='search'
-							value={query}
-							onChange={(e) => setQuery(e.target.value)}
-							placeholder='Filter title or vibe...'
-							className='w-full rounded-full border border-border bg-background/90 py-1.5 pr-3 pl-9 text-xs text-foreground placeholder:text-subtle focus:border-accent focus:outline-none focus-visible:outline-none'
-						/>
-					</label>
+				<div className='flex flex-wrap items-center justify-between gap-3 sm:justify-end'>
 
 					<label className='inline-flex items-center gap-2 text-xs font-medium text-muted'>
 						<span className='sr-only'>Sort games</span>
@@ -306,13 +262,10 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 					</p>
 					<button
 						type='button'
-						onClick={() => {
-							setStatusFilter('all');
-							setQuery('');
-						}}
+						onClick={() => setQuery('')}
 						className='mt-5 cursor-pointer rounded-full border border-border-strong bg-surface px-4 py-2 text-xs font-medium text-foreground hover:border-accent'
 					>
-						Reset filters
+						Clear search
 					</button>
 				</div>
 			) : viewMode === 'shelf' ? (
