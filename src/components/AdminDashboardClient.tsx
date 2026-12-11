@@ -560,22 +560,11 @@ export default function AdminDashboardClient({
 			{view === 'library' ? (
 				/* ---------------- VIEW 1: LIBRARY STAGE ---------------- */
 				<div className='flex flex-col gap-10'>
-					{/* Spotlight SteamGridDB + Steam quick-log search */}
+					{/* Spotlight quick-log search */}
 					<section aria-label='Search and log a new game'>
-						<div className='mb-3 flex flex-wrap items-center justify-between gap-2'>
-							<h2 className='font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl'>
-								Log a game
-							</h2>
-							<span className='inline-flex items-center gap-1.5 text-xs text-muted'>
-								<span
-									aria-hidden='true'
-									className={`h-1.5 w-1.5 rounded-full ${
-										hasSteamGridDb ? 'bg-emerald-400' : 'bg-amber-400'
-									}`}
-								/>
-								{hasSteamGridDb ? 'SteamGridDB + Steam' : 'Steam Store (PC)'}
-							</span>
-						</div>
+						<h2 className='mb-3 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl'>
+							Log a game
+						</h2>
 
 						<search className='flex gap-2'>
 							<label className='relative flex-1'>
