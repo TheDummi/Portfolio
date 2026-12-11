@@ -30,7 +30,7 @@ export default async function GamesPage() {
 				}}
 			/>
 
-			<div className='relative z-10 mx-auto w-full max-w-6xl px-5 pt-10 pb-24 sm:px-10 sm:pt-14'>
+			<div className='relative z-10 mx-auto w-full max-w-[1240px] px-5 pt-10 pb-24 sm:px-10 sm:pt-14'>
 				<div className='mb-10 flex items-center justify-between text-xs font-medium text-muted'>
 					<span className='tracking-[0.14em] text-subtle uppercase'>
 						Archive / Games

@@ -386,8 +386,8 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 								Game Vault leaderboard ranked by overall and section grades
 							</caption>
 							<thead>
-								<tr className='border-b border-border bg-surface-elevated/95 text-[11px] font-semibold tracking-[0.12em] text-subtle uppercase backdrop-blur-md'>
-									<th scope='col' className='py-3.5 pr-4 pl-5'>
+								<tr className='border-b border-border bg-surface-elevated/95 text-[10px] font-semibold tracking-[0.06em] text-subtle uppercase backdrop-blur-md'>
+									<th scope='col' className='py-3 pr-3 pl-4'>
 										Rank &amp; Game
 									</th>
 									{GAME_SCORE_CATEGORIES.map((cat) => {
@@ -397,12 +397,12 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 												key={cat.key}
 												scope='col'
 												aria-sort={isSorted ? 'descending' : 'none'}
-												className='px-2.5 py-3.5 text-center'
+												className='px-1.5 py-3 text-center whitespace-nowrap'
 											>
 												<button
 													type='button'
 													onClick={() => setSortBy(cat.key)}
-													className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 uppercase transition-colors ${
+													className={`inline-flex cursor-pointer items-center gap-0.5 rounded-md px-1 py-0.5 uppercase transition-colors ${
 														isSorted
 															? 'text-accent'
 															: 'text-subtle hover:text-foreground'
@@ -423,12 +423,12 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 												? 'descending'
 												: 'none'
 										}
-										className='py-3.5 pr-5 pl-3 text-right'
+										className='py-3 pr-4 pl-2 text-right whitespace-nowrap'
 									>
 										<button
 											type='button'
 											onClick={() => setSortBy('rating')}
-											className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 uppercase transition-colors ${
+											className={`inline-flex cursor-pointer items-center gap-0.5 rounded-md px-1 py-0.5 uppercase transition-colors ${
 												activeLeaderboardSort === 'rating'
 													? 'text-accent'
 													: 'text-subtle hover:text-foreground'
@@ -456,37 +456,38 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 											{/* Sticky row header: Rank medal + Game identity link */}
 											<th
 												scope='row'
-												className='bg-surface/95 py-4 pr-4 pl-5 font-normal transition-colors group-hover:bg-surface-elevated/95'
+												className='bg-surface/95 py-3.5 pr-3 pl-4 font-normal transition-colors group-hover:bg-surface-elevated/95'
 											>
 												<Link
 													href={`/games/${game.slug}`}
-													className='flex items-center gap-3.5 focus-visible:rounded-xl'
+													title={game.title}
+													className='flex max-w-[260px] items-center gap-2.5 focus-visible:rounded-xl'
 												>
 													<span
-														className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-bold tabular-nums ${rankStyle.badgeClass}`}
+														className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-bold tabular-nums ${rankStyle.badgeClass}`}
 													>
 														#{String(rank).padStart(2, '0')}
 													</span>
 
 													<span
 														aria-hidden='true'
-														className='h-8 w-1 shrink-0 rounded-full'
+														className='h-7 w-1 shrink-0 rounded-full'
 														style={{ backgroundColor: game.accent }}
 													/>
 
-													<div className='min-w-0'>
-														<div className='flex items-center gap-2'>
-															<span className='truncate font-display text-base font-bold text-foreground transition-colors group-hover:text-accent'>
+													<div className='min-w-0 flex-1'>
+														<div className='flex items-center gap-1.5'>
+															<span className='truncate font-display text-sm font-bold text-foreground transition-colors group-hover:text-accent sm:text-[15px]'>
 																{game.title}
 															</span>
-															<ArrowUpRightIcon className='h-3.5 w-3.5 shrink-0 text-subtle opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent group-hover:opacity-100' />
+															<ArrowUpRightIcon className='h-3 w-3 shrink-0 text-subtle opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent group-hover:opacity-100' />
 														</div>
-														<div className='mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-subtle'>
+														<div className='mt-0.5 flex items-center gap-1.5 text-[11px] text-subtle'>
 															<span className='truncate'>{game.studio}</span>
 															<span aria-hidden='true'>·</span>
-															<span>{game.hours}h</span>
+															<span className='shrink-0'>{game.hours}h</span>
 															<span
-																className={`ml-0.5 inline-flex items-center gap-1 rounded-full border px-2 py-0 text-[10px] font-medium uppercase ${status.badgeClass}`}
+																className={`ml-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0 text-[9px] font-medium uppercase ${status.badgeClass}`}
 															>
 																{status.label}
 															</span>
@@ -495,7 +496,7 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 												</Link>
 											</th>
 
-											{/* 6 graded section score cells */}
+											{/* 8 graded section score cells */}
 											{GAME_SCORE_CATEGORIES.map((cat) => {
 												const val = game.scores[cat.key];
 												const isHighlighted =
@@ -508,7 +509,7 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 												return (
 													<td
 														key={cat.key}
-														className={`px-2.5 py-4 text-center align-middle ${
+														className={`px-1.5 py-3.5 text-center align-middle ${
 															isHighlighted ? 'bg-accent/[0.05]' : ''
 														}`}
 													>
@@ -528,7 +529,7 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 															</span>
 															<span
 																aria-hidden='true'
-																className='hidden h-1 w-10 overflow-hidden rounded-full bg-border sm:block'
+																className='hidden h-1 w-8 overflow-hidden rounded-full bg-border sm:block'
 															>
 																{val !== null ? (
 																	<span
@@ -549,14 +550,14 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 
 											{/* Auto-calculated Overall Score cell */}
 											<td
-												className={`py-4 pr-5 pl-3 text-right align-middle ${
+												className={`py-3.5 pr-4 pl-2 text-right align-middle whitespace-nowrap ${
 													activeLeaderboardSort === 'rating'
 														? 'bg-accent/[0.05]'
 														: ''
 												}`}
 											>
 												<span
-													className={`inline-flex items-baseline gap-0.5 rounded-full border px-3 py-1 font-mono text-sm font-bold tabular-nums ${
+													className={`inline-flex items-baseline gap-0.5 rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums ${
 														rank === 1
 															? 'border-accent/55 bg-accent/12 text-accent'
 															: 'border-border-strong bg-background/85 text-foreground'

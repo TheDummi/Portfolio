@@ -948,9 +948,8 @@ dialog.cmd-dialog::backdrop {
 }
 
 .leaderboard-frame {
-	overflow: auto;
+	overflow-x: auto;
 	max-inline-size: 100%;
-	max-block-size: min(760px, 78dvh);
 	border: 1px solid var(--border);
 	border-radius: 1.5rem;
 	background-color: color-mix(in srgb, var(--surface) 65%, transparent);
