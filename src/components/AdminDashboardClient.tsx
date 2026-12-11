@@ -817,12 +817,8 @@ export default function AdminDashboardClient({
 
 					{/* Visual Vault Poster Grid */}
 					<section aria-label='Saved games in vault'>
-						<div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
-							<h2 className='text-xs font-semibold tracking-[0.14em] text-subtle uppercase'>
-								Your Vault (<LocaleNumber value={initialGames.length} />)
-							</h2>
-
-							{initialGames.length > 4 ? (
+						{initialGames.length > 4 ? (
+							<div className='mb-4 flex justify-end'>
 								<search>
 									<label className='relative block'>
 										<span className='sr-only'>Filter saved games</span>
@@ -836,8 +832,8 @@ export default function AdminDashboardClient({
 										/>
 									</label>
 								</search>
-							) : null}
-						</div>
+							</div>
+						) : null}
 
 						{initialGames.length === 0 ? (
 							<p className='py-6 text-sm text-subtle'>
