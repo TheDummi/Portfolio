@@ -1,7 +1,6 @@
 /** @format */
 
 import GameVaultClient from '@/components/GameVaultClient';
-import { GamepadIcon } from '@/components/Icons';
 import { getCachedGames } from '@/lib/games-db';
 import type { Metadata } from 'next';
 
@@ -30,22 +29,12 @@ export default async function GamesPage() {
 				}}
 			/>
 
-			<div className='relative z-10 mx-auto w-full max-w-[1240px] px-5 pt-10 pb-24 sm:px-10 sm:pt-14'>
-				<div className='mb-10 flex items-center justify-between text-xs font-medium text-muted'>
-					<span className='tracking-[0.14em] text-subtle uppercase'>
-						Archive / Games
-					</span>
-				</div>
-
-				<header className='mb-12 max-w-3xl'>
-					<div className='mb-3 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-accent uppercase'>
-						<GamepadIcon className='h-3.5 w-3.5' />
-						<span>Personal Memory Log</span>
-					</div>
+			<div className='relative z-10 mx-auto w-full max-w-[1240px] px-5 pt-10 pb-24 sm:px-10 sm:pt-12'>
+				<header className='mb-8 max-w-3xl'>
 					<h1 className='font-display text-4xl font-bold tracking-tight text-foreground sm:text-6xl'>
 						Game <span className='text-accent'>Vault</span>
 					</h1>
-					<p className='mt-4 text-base leading-relaxed text-muted sm:text-lg'>
+					<p className='mt-3 text-base leading-relaxed text-muted sm:text-lg'>
 						Short personal reviews and memory capsules from the games I’ve
 						played — written mainly for myself so I never forget how a world,
 						soundtrack, or late-night boss fight actually felt.
