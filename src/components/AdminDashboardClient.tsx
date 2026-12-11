@@ -28,7 +28,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
 	useActionState,
+	useCallback,
 	useEffect,
+	useId,
 	useRef,
 	useState,
 	useTransition,
@@ -38,6 +40,7 @@ import GameCoverArt from './GameCoverArt';
 import {
 	ArrowLeftIcon,
 	ArrowUpRightIcon,
+	CloseIcon,
 	GamepadIcon,
 	SearchIcon,
 } from './Icons';
@@ -178,8 +181,20 @@ export default function AdminDashboardClient({
 	const [confirmDeleteSlug, setConfirmDeleteSlug] = useState<string | null>(
 		null,
 	);
-	const [statusBanner, setStatusBanner] = useState<string | null>(null);
+	const [toast, setToast] = useState<{
+		id: number;
+		message: string;
+		tone: 'success' | 'error';
+	} | null>(null);
+	const [srAnnouncement, setSrAnnouncement] = useState('');
 	const [isMutating, startTransition] = useTransition();
+
+	const toastId = useId();
+	const toastRef = useRef<HTMLDivElement>(null);
+	const toastTimerRef = useRef<number | null>(null);
+	const toastPausedRef = useRef(false);
+	const toastSeqRef = useRef(0);
+	const lastFocusBeforeToastRef = useRef<HTMLElement | null>(null);
 
 	// External SteamGridDB / Steam Store lookup state
 	const [lookupQuery, setLookupQuery] = useState('');
@@ -209,18 +224,104 @@ export default function AdminDashboardClient({
 		INITIAL_SAVE_STATE,
 	);
 
-	// After a successful save, pin originalSlug so subsequent edits update the saved entry
+	const hideToast = useCallback((returnFocus = false) => {
+		if (toastTimerRef.current !== null) {
+			window.clearTimeout(toastTimerRef.current);
+			toastTimerRef.current = null;
+		}
+		const el = toastRef.current;
+		if (el && typeof el.hidePopover === 'function') {
+			try {
+				if (el.matches(':popover-open')) el.hidePopover();
+			} catch {
+				// Ignore if already closed
+			}
+		}
+		setToast(null);
+		if (returnFocus) {
+			lastFocusBeforeToastRef.current?.focus();
+		}
+	}, []);
+
+	const scheduleToastDismiss = useCallback(
+		(tone: 'success' | 'error') => {
+			if (toastTimerRef.current !== null) {
+				window.clearTimeout(toastTimerRef.current);
+				toastTimerRef.current = null;
+			}
+			// Keep errors visible until dismissed; auto-dismiss success toasts when not hovered/focused
+			if (tone !== 'success') return;
+			toastTimerRef.current = window.setTimeout(() => {
+				const el = toastRef.current;
+				const hasFocus =
+					Boolean(el) && Boolean(el?.contains(document.activeElement));
+				if (toastPausedRef.current || hasFocus) return;
+				hideToast(false);
+			}, 4200);
+		},
+		[hideToast],
+	);
+
+	const showToast = useCallback(
+		(message: string, tone: 'success' | 'error' = 'success') => {
+			if (document.activeElement instanceof HTMLElement) {
+				lastFocusBeforeToastRef.current = document.activeElement;
+			}
+			toastSeqRef.current += 1;
+			setToast({ id: toastSeqRef.current, message, tone });
+
+			// Announce visible message text via ariaNotify() with live-region fallback
+			const docWithNotify = document as Document & {
+				ariaNotify?: (text: string) => void;
+			};
+			if (typeof docWithNotify.ariaNotify === 'function') {
+				docWithNotify.ariaNotify(message);
+			} else {
+				setSrAnnouncement('');
+				window.setTimeout(() => setSrAnnouncement(message), 16);
+			}
+
+			window.requestAnimationFrame(() => {
+				const el = toastRef.current;
+				if (el && typeof el.showPopover === 'function') {
+					try {
+						if (!el.matches(':popover-open')) el.showPopover();
+					} catch {
+						// Ignore if already open
+					}
+				}
+			});
+			scheduleToastDismiss(tone);
+		},
+		[scheduleToastDismiss],
+	);
+
 	useEffect(() => {
-		if (!saveState.ok || !saveState.game) return;
-		const saved = saveState.game;
+		return () => {
+			if (toastTimerRef.current !== null) {
+				window.clearTimeout(toastTimerRef.current);
+			}
+		};
+	}, []);
+
+	// After a save completes, sync form state and display a non-intrusive toast
+	useEffect(() => {
+		if (!saveState.ok && !saveState.error) return;
+		const saved = saveState.ok ? saveState.game : undefined;
 		const timer = window.setTimeout(() => {
-			setDraft(draftFromGame(saved));
-			setSlugManuallyEdited(true);
-			setStatusBanner(saveState.message ?? 'Saved.');
-			router.refresh();
+			if (saveState.error) {
+				showToast(saveState.error, 'error');
+				return;
+			}
+			if (saved) {
+				setDraft(draftFromGame(saved));
+				setSlugManuallyEdited(true);
+				showToast(saveState.message ?? 'Saved.', 'success');
+				router.refresh();
+			}
 		}, 0);
 		return () => window.clearTimeout(timer);
-	}, [saveState, router]);
+	}, [saveState, router, showToast]);
 
 	const liveOverall = calculateOverallScore(draft.scores);
 	const gradedCount = GAME_SCORE_CATEGORIES.filter(
@@ -239,7 +340,6 @@ export default function AdminDashboardClient({
 		setDraft(draftFromGame(game));
 		setSlugManuallyEdited(true);
 		setConfirmDeleteSlug(null);
-		setStatusBanner(null);
 		setLookupQuery(game.title);
 		setLookupResults([]);
 		setLookupError(null);
@@ -254,7 +354,6 @@ export default function AdminDashboardClient({
 		setDraft(createEmptyDraft(todayIso));
 		setSlugManuallyEdited(false);
 		setConfirmDeleteSlug(null);
-		setStatusBanner(null);
 		setLookupQuery('');
 		setLookupResults([]);
 		setLookupError(null);
@@ -340,7 +439,6 @@ export default function AdminDashboardClient({
 				});
 				setSlugManuallyEdited(false);
 				setConfirmDeleteSlug(null);
-				setStatusBanner(null);
 				setActiveTab('details');
 				setView('editor');
 			} else {
@@ -409,11 +507,11 @@ export default function AdminDashboardClient({
 			const res = await deleteGameAction(slug);
 			if (res.ok) {
 				setConfirmDeleteSlug(null);
-				setStatusBanner(`Deleted "${slug}" from your Game Vault.`);
+				showToast(`Deleted "${slug}" from your Game Vault.`, 'success');
 				setView('library');
 				router.refresh();
 			} else {
-				setStatusBanner(res.error ?? 'Failed to delete game.');
+				showToast(res.error ?? 'Failed to delete game.', 'error');
 			}
 		});
 	};
@@ -544,17 +642,73 @@ export default function AdminDashboardClient({
 				</div>
 			</header>
 
-			{/* Live status feedback */}
-			<div role='status' aria-live='polite' className='min-h-0'>
-				{saveState.error ? (
-					<div className='mb-6 rounded-xl border border-accent/40 bg-accent/10 px-4 py-2.5 text-xs font-medium text-accent'>
-						Error: {saveState.error}
-					</div>
-				) : statusBanner ? (
-					<div className='mb-6 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-foreground'>
-						{statusBanner}
-					</div>
-				) : null}
+			{/* Top-layer toast notification region (persistent-toast-notifications) */}
+			<div role='region' aria-label='Notifications'>
+				<p className='sr-only'>Vault Studio notifications</p>
+				<div aria-live='polite' className='sr-only'>
+					{srAnnouncement}
+				</div>
+
+				<div
+					id={toastId}
+					ref={toastRef}
+					popover='manual'
+					onMouseEnter={() => {
+						toastPausedRef.current = true;
+					}}
+					onMouseLeave={() => {
+						toastPausedRef.current = false;
+						if (toast) scheduleToastDismiss(toast.tone);
+					}}
+					onFocusCapture={() => {
+						toastPausedRef.current = true;
+					}}
+					onBlurCapture={(e) => {
+						if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+							toastPausedRef.current = false;
+							if (toast) scheduleToastDismiss(toast.tone);
+						}
+					}}
+					onToggle={(e) => {
+						if (
+							(e.nativeEvent as ToggleEvent).newState === 'closed' &&
+							toast !== null
+						) {
+							hideToast(false);
+						}
+					}}
+					className='vault-toast'
+				>
+					{toast ? (
+						<div
+							className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-medium shadow-[0_18px_50px_rgba(0,0,0,0.38)] backdrop-blur-xl ${
+								toast.tone === 'error'
+									? 'border-accent/55 bg-surface/95 text-accent'
+									: 'border-emerald-500/45 bg-surface/95 text-foreground'
+							}`}
+						>
+							<span
+								aria-hidden='true'
+								className={`h-2 w-2 shrink-0 rounded-full ${
+									toast.tone === 'error' ? 'bg-accent' : 'bg-emerald-400'
+								}`}
+							/>
+							<span className='min-w-0 flex-1 leading-snug'>
+								{toast.tone === 'error' ? `Error: ${toast.message}` : toast.message}
+							</span>
+							<button
+								type='button'
+								popoverTarget={toastId}
+								popoverTargetAction='hide'
+								onClick={() => hideToast(true)}
+								aria-label='Dismiss notification'
+								className='inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-subtle transition-colors hover:bg-hover-tint hover:text-foreground'
+							>
+								<CloseIcon className='h-3.5 w-3.5' />
+							</button>
+						</div>
+					) : null}
+				</div>
 			</div>
 
 			{view === 'library' ? (

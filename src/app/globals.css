@@ -775,6 +775,52 @@ dialog.cmd-dialog::backdrop {
 	border-block-end: 2px solid var(--accent);
 }
 
+/* Top-layer manual popover toast notification (persistent-toast-notifications) */
+.vault-toast {
+	position: fixed;
+	inset: auto 1.25rem 1.25rem auto;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--foreground);
+	max-inline-size: min(26rem, calc(100vw - 2.5rem));
+	opacity: 0;
+	transform: translateY(12px) scale(0.97);
+	transition:
+		opacity 0.22s ease-out,
+		transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+		display 0.22s ease-out,
+		overlay 0.22s ease-out;
+	transition-behavior: allow-discrete;
+}
+
+.vault-toast:is(:popover-open, .\:popover-open) {
+	opacity: 1;
+	transform: translateY(0) scale(1);
+
+	@starting-style {
+		opacity: 0;
+		transform: translateY(12px) scale(0.97);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.vault-toast {
+		transform: none;
+		transition: none;
+	}
+
+	.vault-toast:is(:popover-open, .\:popover-open) {
+		transform: none;
+
+		@starting-style {
+			opacity: 1;
+			transform: none;
+		}
+	}
+}
+
 /* Brand-consistent custom range slider with live progress fill (slider guide) */
 .vault-slider {
 	--slider-track-size: 0.375rem;
