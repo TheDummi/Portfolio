@@ -948,11 +948,22 @@ dialog.cmd-dialog::backdrop {
 }
 
 .leaderboard-frame {
+	position: relative;
 	overflow-x: auto;
 	max-inline-size: 100%;
 	border: 1px solid var(--border);
 	border-radius: 1.5rem;
 	background-color: color-mix(in srgb, var(--surface) 65%, transparent);
+}
+
+.leaderboard-row-scrim {
+	background: linear-gradient(
+		90deg,
+		color-mix(in srgb, var(--surface) 84%, transparent) 0%,
+		color-mix(in srgb, var(--surface) 62%, transparent) 36%,
+		color-mix(in srgb, var(--surface) 60%, transparent) 74%,
+		color-mix(in srgb, var(--surface) 80%, transparent) 100%
+	);
 }
 
 .leaderboard-table {
@@ -991,6 +1002,10 @@ dialog.cmd-dialog::backdrop {
 }
 
 @container leaderboard (width < 920px) {
+	.leaderboard-row-backdrop {
+		display: none;
+	}
+
 	.leaderboard-frame {
 		max-block-size: none;
 		border: 0;

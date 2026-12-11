@@ -10,8 +10,10 @@ import {
 	type GameScoreCategory,
 	type GameStatus,
 } from '@/data/games';
+import { isOptimizedImageSrc } from '@/lib/image-hosts';
+import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
 	ArrowUpRightIcon,
 	GridIcon,
@@ -64,6 +66,37 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 	const [sortBy, setSortBy] = useState<SortKey>('recent');
 	const [query, setQuery] = useState('');
 	const [viewMode, setViewMode] = useState<ViewMode>('shelf');
+	const leaderboardFrameRef = useRef<HTMLDivElement>(null);
+	const [hoveredRow, setHoveredRow] = useState<{
+		slug: string;
+		bgUrl: string;
+		accent: string;
+		top: number;
+		height: number;
+	} | null>(null);
+	const [rowBackdropVisible, setRowBackdropVisible] = useState(false);
+
+	const handleRowHighlight = (
+		game: GameEntry,
+		rowEl: HTMLTableRowElement | null,
+	) => {
+		const bgUrl = game.backgroundImage || game.coverImage;
+		const frameEl = leaderboardFrameRef.current;
+		if (!bgUrl || !rowEl || !frameEl) {
+			setRowBackdropVisible(false);
+			return;
+		}
+		const frameRect = frameEl.getBoundingClientRect();
+		const rowRect = rowEl.getBoundingClientRect();
+		setHoveredRow({
+			slug: game.slug,
+			bgUrl,
+			accent: game.accent,
+			top: rowRect.top - frameRect.top + frameEl.scrollTop,
+			height: rowRect.height,
+		});
+		setRowBackdropVisible(true);
+	};
 
 	const normalizedQuery = query.trim().toLowerCase();
 
@@ -376,12 +409,54 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 
 					<div className='leaderboard-wrapper'>
 						<div
+							ref={leaderboardFrameRef}
 							tabIndex={0}
 							role='region'
 							aria-labelledby='leaderboard-caption'
+							onMouseLeave={() => setRowBackdropVisible(false)}
 							className='leaderboard-frame'
 						>
-							<table className='leaderboard-table text-left'>
+							{/* Continuous edge-to-edge hovered game hero banner backdrop */}
+							{hoveredRow ? (
+								<div
+									aria-hidden='true'
+									className={`leaderboard-row-backdrop pointer-events-none absolute inset-x-0 z-0 overflow-hidden transition-[top,height,opacity] duration-220 ease-out motion-reduce:transition-none ${
+										rowBackdropVisible ? 'opacity-100' : 'opacity-0'
+									}`}
+									style={{
+										top: `${hoveredRow.top}px`,
+										height: `${hoveredRow.height}px`,
+									}}
+								>
+									{isOptimizedImageSrc(hoveredRow.bgUrl) ? (
+										<Image
+											key={hoveredRow.bgUrl}
+											src={hoveredRow.bgUrl}
+											alt=''
+											fill
+											sizes='1200px'
+											quality={75}
+											className='scale-[1.03] object-cover object-center'
+										/>
+									) : (
+										// eslint-disable-next-line @next/next/no-img-element
+										<img
+											key={hoveredRow.bgUrl}
+											src={hoveredRow.bgUrl}
+											alt=''
+											decoding='async'
+											className='h-full w-full scale-[1.03] object-cover object-center'
+										/>
+									)}
+									<div className='leaderboard-row-scrim absolute inset-0' />
+									<div
+										className='absolute inset-y-0 left-0 w-1 opacity-85'
+										style={{ backgroundColor: hoveredRow.accent }}
+									/>
+								</div>
+							) : null}
+
+							<table className='leaderboard-table relative z-10 text-left'>
 							<caption id='leaderboard-caption' className='sr-only'>
 								Game Vault leaderboard ranked by overall and section grades
 							</caption>
@@ -448,15 +523,38 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 									const rankStyle = getRankStyle(rank);
 									const status = GAME_STATUS_META[game.status];
 
+									const hasRowArt = Boolean(
+										game.backgroundImage || game.coverImage,
+									);
+
 									return (
 										<tr
 											key={game.slug}
-											className='group transition-colors hover:bg-surface-elevated/70'
+											onMouseEnter={(e) =>
+												handleRowHighlight(game, e.currentTarget)
+											}
+											onFocus={(e) => handleRowHighlight(game, e.currentTarget)}
+											onBlur={(e) => {
+												if (
+													!e.currentTarget.parentElement?.contains(
+														e.relatedTarget as Node | null,
+													)
+												) {
+													setRowBackdropVisible(false);
+												}
+											}}
+											className={`group transition-colors ${
+												hasRowArt ? '' : 'hover:bg-surface-elevated/70'
+											}`}
 										>
-											{/* Sticky row header: Rank medal + Game identity link */}
+											{/* Row header: Rank medal + Game identity link */}
 											<th
 												scope='row'
-												className='bg-surface/95 py-3.5 pr-3 pl-4 font-normal transition-colors group-hover:bg-surface-elevated/95'
+												className={`py-3.5 pr-3 pl-4 font-normal transition-colors ${
+													hasRowArt
+														? 'bg-transparent'
+														: 'bg-surface/95 group-hover:bg-surface-elevated/95'
+												}`}
 											>
 												<Link
 													href={`/games/${game.slug}`}
@@ -515,14 +613,14 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 													>
 														<div className='inline-flex flex-col items-end gap-1 sm:items-center'>
 															<span
-																className={`font-mono text-xs tabular-nums ${
+																className={`font-mono text-xs tabular-nums transition-colors ${
 																	val === null
-																		? 'text-subtle'
+																		? 'text-subtle group-hover:text-muted'
 																		: isHighlighted
 																			? 'font-bold text-accent'
 																			: val >= 9.5
 																				? 'font-semibold text-foreground'
-																				: 'font-medium text-muted'
+																				: 'font-medium text-muted group-hover:text-foreground'
 																}`}
 															>
 																{formatScore(val)}
@@ -582,13 +680,42 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 				<div className='divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface/60'>
 					{filtered.map((game) => {
 						const status = GAME_STATUS_META[game.status];
+						const rowBg = game.backgroundImage || game.coverImage;
 						return (
 							<Link
 								key={game.slug}
 								href={`/games/${game.slug}`}
-								className='group grid grid-cols-1 gap-3 px-5 py-4 transition-colors hover:bg-surface-elevated/80 sm:grid-cols-[72px_1.1fr_1.4fr_auto] sm:items-center sm:gap-6'
+								className='group relative grid grid-cols-1 gap-3 overflow-hidden px-5 py-4 transition-colors hover:bg-surface-elevated/80 sm:grid-cols-[72px_1.1fr_1.4fr_auto] sm:items-center sm:gap-6'
 							>
-								<div className='flex items-center gap-2 font-mono text-xs font-medium tabular-nums'>
+								{rowBg ? (
+									<div
+										aria-hidden='true'
+										className='pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-250 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none'
+									>
+										{isOptimizedImageSrc(rowBg) ? (
+											<Image
+												src={rowBg}
+												alt=''
+												fill
+												sizes='1200px'
+												quality={75}
+												className='scale-[1.03] object-cover object-center'
+											/>
+										) : (
+											// eslint-disable-next-line @next/next/no-img-element
+											<img
+												src={rowBg}
+												alt=''
+												loading='lazy'
+												decoding='async'
+												className='h-full w-full scale-[1.03] object-cover object-center'
+											/>
+										)}
+										<div className='leaderboard-row-scrim absolute inset-0' />
+									</div>
+								) : null}
+
+								<div className='relative z-10 flex items-center gap-2 font-mono text-xs font-medium tabular-nums'>
 									<span
 										className='inline-block h-2.5 w-2.5 rounded-full'
 										style={{ backgroundColor: game.accent }}
@@ -598,7 +725,7 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 									</span>
 								</div>
 
-								<div>
+								<div className='relative z-10'>
 									<div className='font-display text-base font-bold text-foreground transition-colors group-hover:text-accent'>
 										{game.title}
 									</div>
@@ -607,11 +734,11 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 									</div>
 								</div>
 
-								<p className='line-clamp-1 text-sm text-muted'>
+								<p className='relative z-10 line-clamp-1 text-sm text-muted transition-colors group-hover:text-foreground/90'>
 									{game.oneLiner}
 								</p>
 
-								<div className='flex items-center justify-between gap-3 sm:justify-end'>
+								<div className='relative z-10 flex items-center justify-between gap-3 sm:justify-end'>
 									<span
 										className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium uppercase ${status.badgeClass}`}
 									>
