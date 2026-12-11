@@ -277,47 +277,7 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 				</div>
 			) : viewMode === 'leaderboard' ? (
 				/* Ranked Leaderboard View with interactive per-category grading columns */
-				<div className='flex flex-col gap-3'>
-					{/* Quick mobile/desktop category rank pills */}
-					<div className='flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted'>
-						<div className='flex flex-wrap items-center gap-1.5'>
-							<span className='mr-1 text-[11px] font-medium tracking-[0.12em] text-subtle uppercase'>
-								Rank by:
-							</span>
-							<button
-								type='button'
-								onClick={() => setSortBy('rating')}
-								aria-pressed={activeLeaderboardSort === 'rating'}
-								className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-									activeLeaderboardSort === 'rating'
-										? 'border-accent bg-accent text-on-accent'
-										: 'border-border bg-surface/70 text-muted hover:border-border-strong hover:text-foreground'
-								}`}
-							>
-								Overall
-							</button>
-							{GAME_SCORE_CATEGORIES.map((cat) => {
-								const isActive = activeLeaderboardSort === cat.key;
-								return (
-									<button
-										key={cat.key}
-										type='button'
-										onClick={() => setSortBy(cat.key)}
-										aria-pressed={isActive}
-										className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-											isActive
-												? 'border-accent bg-accent text-on-accent'
-												: 'border-border bg-surface/70 text-muted hover:border-border-strong hover:text-foreground'
-										}`}
-									>
-										{cat.label}
-									</button>
-								);
-							})}
-						</div>
-					</div>
-
-					<div className='leaderboard-wrapper'>
+				<div className='leaderboard-wrapper'>
 						<div
 							ref={leaderboardFrameRef}
 							tabIndex={0}
@@ -584,7 +544,6 @@ export default function GameVaultClient({ games }: { games: GameEntry[] }) {
 							</table>
 						</div>
 					</div>
-				</div>
 			) : (
 				/* Compact List View */
 				<div className='divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface/60'>
