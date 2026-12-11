@@ -177,7 +177,6 @@ export default function AdminDashboardClient({
 		createEmptyDraft(todayIso),
 	);
 	const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
-	const [libraryQuery, setLibraryQuery] = useState('');
 	const [confirmDeleteSlug, setConfirmDeleteSlug] = useState<string | null>(
 		null,
 	);
@@ -329,7 +328,7 @@ export default function AdminDashboardClient({
 	).length;
 
 	const filteredGames = initialGames.filter((g) => {
-		const q = libraryQuery.trim().toLowerCase();
+		const q = lookupQuery.trim().toLowerCase();
 		if (!q) return true;
 		return `${g.title} ${g.studio} ${g.platform} ${g.slug}`
 			.toLowerCase()
@@ -367,6 +366,7 @@ export default function AdminDashboardClient({
 	const backToLibrary = () => {
 		setView('library');
 		setConfirmDeleteSlug(null);
+		setLookupQuery('');
 		setLookupResults([]);
 		setLookupError(null);
 		setLookupMessage(null);
@@ -508,6 +508,7 @@ export default function AdminDashboardClient({
 			if (res.ok) {
 				setConfirmDeleteSlug(null);
 				showToast(`Deleted "${slug}" from your Game Vault.`, 'success');
+				setLookupQuery('');
 				setView('library');
 				router.refresh();
 			} else {
@@ -723,7 +724,15 @@ export default function AdminDashboardClient({
 									type='search'
 									enterKeyHint='search'
 									value={lookupQuery}
-									onChange={(e) => setLookupQuery(e.target.value)}
+									onChange={(e) => {
+										const next = e.target.value;
+										setLookupQuery(next);
+										if (!next.trim()) {
+											setLookupResults([]);
+											setLookupError(null);
+											setLookupMessage(null);
+										}
+									}}
 									onKeyDown={(e) => {
 										if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
 											e.preventDefault();
@@ -732,8 +741,8 @@ export default function AdminDashboardClient({
 									}}
 									placeholder={
 										hasSteamGridDb
-											? 'Search PlayStation, PC, Switch, or Xbox titles...'
-											: 'Search Steam titles...'
+											? 'Filter your vault or hit Enter to add a new game...'
+											: 'Filter your vault or hit Enter to search Steam...'
 									}
 									className='min-h-[50px] w-full rounded-2xl border border-border-strong bg-surface/90 py-2.5 pr-4 pl-11 text-base text-foreground placeholder:text-subtle transition-colors focus:border-accent focus:outline-none'
 								/>
@@ -817,24 +826,6 @@ export default function AdminDashboardClient({
 
 					{/* Visual Vault Poster Grid */}
 					<section aria-label='Saved games in vault'>
-						{initialGames.length > 4 ? (
-							<div className='mb-4 flex justify-end'>
-								<search>
-									<label className='relative block'>
-										<span className='sr-only'>Filter saved games</span>
-										<SearchIcon className='pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-subtle' />
-										<input
-											type='search'
-											value={libraryQuery}
-											onChange={(e) => setLibraryQuery(e.target.value)}
-											placeholder='Filter vault...'
-											className='min-h-[36px] w-48 rounded-full border border-border bg-surface/80 py-1 pr-3 pl-8 text-xs text-foreground placeholder:text-subtle focus:border-accent focus:outline-none'
-										/>
-									</label>
-								</search>
-							</div>
-						) : null}
-
 						{initialGames.length === 0 ? (
 							<p className='py-6 text-sm text-subtle'>
 								No games logged yet — search a title above to pull its cover art
@@ -849,9 +840,23 @@ export default function AdminDashboardClient({
 								.
 							</p>
 						) : filteredGames.length === 0 ? (
-							<p className='py-6 text-sm text-subtle'>
-								No saved games match “{libraryQuery}”.
-							</p>
+							lookupResults.length === 0 ? (
+								<p className='py-6 text-sm text-subtle'>
+									No saved games match “{lookupQuery}” — press{' '}
+									<kbd className='rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-foreground'>
+										Enter
+									</kbd>{' '}
+									or click{' '}
+									<button
+										type='button'
+										onClick={() => void runLookupSearch(lookupQuery)}
+										className='cursor-pointer text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent'
+									>
+										Search
+									</button>{' '}
+									to look it up and add it.
+								</p>
+							) : null
 						) : (
 							<div className='grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4'>
 								{filteredGames.map((game) => {
